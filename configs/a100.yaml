@@ -1,0 +1,38 @@
+# Intended starting point for one 40/80 GB A100. Tune batch_size after a smoke run.
+seed: 7
+data:
+  manifest: data/processed/manifest.jsonl
+  crop_size: 192
+model:
+  single_dim: 256
+  pair_dim: 96
+  trunk_blocks: 6
+  trunk_heads: 8
+  atom_dim: 192
+  diffusion_blocks: 8
+  diffusion_heads: 8
+  dist_bins: 64
+training:
+  output_dir: runs/a100
+  batch_size: 2
+  grad_accum: 8
+  max_steps: 200000
+  warmup_steps: 2000
+  learning_rate: 0.0002
+  weight_decay: 0.01
+  grad_clip: 1.0
+  precision: bf16
+  num_workers: 8
+  log_every: 20
+  val_every: 2000
+  save_every: 2000
+  ema_decay: 0.999
+  compile: true
+loss:
+  diffusion_weight: 1.0
+  distogram_weight: 0.1
+  confidence_weight: 0.01
+  bond_weight: 0.1
+  sigma_min: 0.05
+  sigma_max: 80.0
+  sigma_data: 10.0

@@ -1,0 +1,37 @@
+seed: 7
+data:
+  manifest: data/processed/manifest.jsonl
+  crop_size: 32
+model:
+  single_dim: 64
+  pair_dim: 32
+  trunk_blocks: 1
+  trunk_heads: 4
+  atom_dim: 64
+  diffusion_blocks: 2
+  diffusion_heads: 4
+  dist_bins: 32
+training:
+  output_dir: runs/smoke
+  batch_size: 1
+  grad_accum: 1
+  max_steps: 10
+  warmup_steps: 2
+  learning_rate: 0.0003
+  weight_decay: 0.01
+  grad_clip: 1.0
+  precision: fp32
+  num_workers: 0
+  log_every: 1
+  val_every: 5
+  save_every: 5
+  ema_decay: 0.99
+  compile: false
+loss:
+  diffusion_weight: 1.0
+  distogram_weight: 0.1
+  confidence_weight: 0.01
+  bond_weight: 0.1
+  sigma_min: 0.1
+  sigma_max: 20.0
+  sigma_data: 10.0
