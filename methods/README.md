@@ -196,7 +196,7 @@ $$
 For residues $i,j$, initialization is:
 
 $$
-z_{ij} = W[s_i \Vert s_j] + E_{\mathrm{relpos}} \left(\operatorname{clip}(i-j,-32,32 ) \right).
+z_{ij} = W[s_i \Vert s_j] + E_{\mathrm{relpos}} \left(clip(i-j,-32,32 ) \right).
 $$
 
 It represents a learned relationship for every ordered residue pair. Initially that relationship is based on residue identities and sequence separation; later it develops structural information such as likely contacts and relative geometry.
