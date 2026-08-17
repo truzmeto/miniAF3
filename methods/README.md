@@ -303,11 +303,8 @@ The A100 model uses eight atom blocks.
 Each block computes atom attention using three contributions:
 
 $$
-\ell_{ij}^{(h)}
-=
-\frac{q_i^{(h)} \cdot k_j^{(h)}}{\sqrt d}
-+ b_h(z_{r(i),r(j)})
-+ b_h^{\mathrm{distance}}\left(RBF(\lVert x_i-x_j\rVert)\right).
+\ell_{ij}^{(h)} = \frac{q_i^{(h)} \cdot k_j^{(h)}}{\sqrt d}
++ b_h(z_{r(i),r(j)}) + b_h^{\mathrm{distance}}\left(RBF(\lVert x_i-x_j\rVert)\right).
 $$
 
 Atom $i$ therefore attends to atom $j$ according to:
@@ -321,12 +318,7 @@ Distances are encoded with 16 radial-basis functions centered between 0 and 20 a
 Attention updates atom features, while coordinates are updated using relative unit vectors:
 
 $$
-x_i'
-=
-x_i
-+ \sum_{h,j}
-a_{ij}^{(h)}\alpha_h
-\frac{x_j-x_i}{\lVert x_j-x_i\rVert}.
+x_i' = x_i + \sum_{h,j} a_{ij}^{(h)} \alpha_h \frac{x_j - x_i}{ \lVert x_j - x_i \rVert}.
 $$
 
 The learned $\alpha_h$ values start at 0.01, keeping initial coordinate changes small. Unit vectors prevent large noisy separations from creating proportionally enormous updates.
