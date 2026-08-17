@@ -236,8 +236,7 @@ This architecture is substantially smaller than AF3's Pairformer and is only Pai
 After the trunk:
 
 $$
-\mathrm{distogram\ logits}_{ij}
-= W\operatorname{LayerNorm}(z_{ij})
+\mathrm{distogram\ logits}_{ij} = W LayerNorm(z_{ij})
 $$
 
 produces 64 logits for every residue pair.
@@ -308,7 +307,7 @@ $$
 =
 \frac{q_i^{(h)} \cdot k_j^{(h)}}{\sqrt d}
 + b_h(z_{r(i),r(j)})
-+ b_h^{\mathrm{distance}}\left(\operatorname{RBF}(\lVert x_i-x_j\rVert)\right).
++ b_h^{\mathrm{distance}}\left(RBF(\lVert x_i-x_j\rVert)\right).
 $$
 
 Atom $i$ therefore attends to atom $j$ according to:
