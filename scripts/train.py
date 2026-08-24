@@ -119,9 +119,18 @@ def main():
             print(json.dumps({"step": step, "lr": scheduler.get_last_lr()[0], **totals}), flush=True)
         if step > 0 and step % cfg.training.val_every == 0:
             model.eval()
+            val_totals = {}
+            val_examples = 0
             with torch.no_grad(), amp:
-                _, metrics = batch_loss(next(iter(val_loader)))
-            print(json.dumps({"step": step, **{f"val_{k}": v.item() for k, v in metrics.items()}}))
+                for batch in val_loader:
+                    _, metrics = batch_loss(batch)
+                    batch_size = batch["aatype"].shape[0]
+                    val_examples += batch_size
+                    for key, value in metrics.items():
+                        val_totals[key] = val_totals.get(key, 0.0) + value.item() * batch_size
+            print(json.dumps({"step": step, **{
+                f"val_{key}": value / val_examples for key, value in val_totals.items()
+            }}))
         if step > 0 and step % cfg.training.save_every == 0:
             save_checkpoint(step)
     if cfg.training.max_steps > start_step:

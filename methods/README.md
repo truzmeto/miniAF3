@@ -113,7 +113,7 @@ The configured A100 crop length is 192 residues.
 
 - A longer training chain receives a random contiguous crop.
 - A shorter chain is zero-padded.
-- Validation always takes the first crop.
+- Longer validation chains are expanded into deterministic crops that cover the full chain.
 - Padding amino acids use the dedicated padding token.
 - Masks prevent most padded coordinates and features from entering losses.
 
@@ -306,6 +306,7 @@ $$
 \ell_{ij}^{(h)} = \frac{q_i^{(h)} \cdot k_j^{(h)}}{\sqrt d}
 + b_h(z_{r(i),r(j)}) + b_h^{\mathrm{distance}}\left(RBF(\lVert x_i-x_j\rVert)\right).
 $$
+
 
 Atom $i$ therefore attends to atom $j$ according to:
 

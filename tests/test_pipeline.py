@@ -1,7 +1,9 @@
+import json
 from types import SimpleNamespace
 import numpy as np
 import torch
 
+from miniaf3.data import ProteinDataset
 from miniaf3.geometry import random_rotation
 from miniaf3.losses import backbone_bond_loss
 from miniaf3.model import MiniAF3
@@ -50,3 +52,27 @@ def test_bond_loss_handles_missing_atoms():
     mask = torch.zeros(1, 3, 4, dtype=torch.bool)
     mask[:, :, 1] = True  # CA-only fragments occur in imperfect public structures.
     assert torch.isfinite(backbone_bond_loss(coords, mask))
+
+
+def test_validation_uses_deterministic_windows_covering_full_chain(tmp_path):
+    structures = tmp_path / "structures"
+    structures.mkdir()
+    np.savez(
+        structures / "chain.npz",
+        aatype=np.arange(10, dtype=np.int16),
+        coords=np.zeros((10, 4, 3), dtype=np.float32),
+        atom_mask=np.ones((10, 4), dtype=np.bool_),
+    )
+    record = {"name": "chain", "path": "structures/chain.npz",
+              "length": 10, "split": "val"}
+    manifest = tmp_path / "manifest.jsonl"
+    manifest.write_text(json.dumps(record) + "\n")
+
+    dataset = ProteinDataset(manifest, "val", crop_size=4, random_crop=False)
+
+    assert len(dataset) == 3
+    assert [item["aatype"].tolist() for item in dataset] == [
+        [0, 1, 2, 3],
+        [4, 5, 6, 7],
+        [6, 7, 8, 9],
+    ]

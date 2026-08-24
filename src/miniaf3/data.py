@@ -25,18 +25,36 @@ class ProteinDataset(Dataset):
         if not self.records:
             raise ValueError(f"No {split!r} examples in {self.manifest}")
 
+        # Training keeps one item per chain and chooses its crop when it is
+        # loaded.  Evaluation expands a long chain into deterministic windows
+        # so that residues beyond the first crop contribute to validation.
+        self.items = []
+        for record in self.records:
+            if self.random_crop or record["length"] <= self.crop_size:
+                self.items.append((record, None))
+                continue
+
+            last_start = record["length"] - self.crop_size
+            starts = list(range(0, last_start + 1, self.crop_size))
+            if starts[-1] != last_start:
+                starts.append(last_start)
+            self.items.extend((record, start) for start in starts)
+
     def __len__(self):
-        return len(self.records)
+        return len(self.items)
 
     def __getitem__(self, index):
-        record = self.records[index]
+        record, fixed_start = self.items[index]
         with np.load(self.root / record["path"]) as item:
             aatype = item["aatype"].astype(np.int64)
             coords = item["coords"].astype(np.float32)
             atom_mask = item["atom_mask"].astype(np.bool_)
         length = len(aatype)
         if length > self.crop_size:
-            start = np.random.randint(0, length - self.crop_size + 1) if self.random_crop else 0
+            if self.random_crop:
+                start = np.random.randint(0, length - self.crop_size + 1)
+            else:
+                start = 0 if fixed_start is None else fixed_start
             stop = start + self.crop_size
             aatype, coords, atom_mask = aatype[start:stop], coords[start:stop], atom_mask[start:stop]
             length = self.crop_size
@@ -52,4 +70,3 @@ class ProteinDataset(Dataset):
             "atom_mask": torch.from_numpy(atom_mask),
             "residue_mask": torch.from_numpy(residue_mask),
         }
-
